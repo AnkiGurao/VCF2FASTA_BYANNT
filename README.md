@@ -1,34 +1,69 @@
-# VCF2FASTA_BYANNT
-CONVERT VCF TO MULTIPLE FASTA BY ANNOTATIONS
-Gene-wise Consensus Extraction from Mitochondrial Sequences
-Overview
-This pipeline extracts gene-wise sequences from multiple consensus mitochondrial FASTA files using per-gene reference FASTA files as guides. It handles insertions, deletions, and SNPs in the consensus sequences, providing gene-specific FASTA outputs for downstream analyses.
--Input Data
--Consensus FASTA sequences
--Insertions are in lowercase
--Deletions are represented as -
--SNPs are incorporated as alternate alleles/reference alleles
--Per-gene reference FASTA files (used as mapping guides)
+# Consensus Sequence Region Extractor
 
-Note: This workflow does not require a GTF/GFF annotation file.
+A Python script to extract genomic regions from consensus sequences based on a coordinates file (`regions.txt`). This tool is designed for biological datasets where sequences include IUPAC ambiguity codes, insertions (lowercase bases), and deletions (`-`). It adjusts the extraction by counting insertions and treating deletions as valid bases, ensuring accurate output that aligns with biological expectations.
 
-Approach
--Load per-gene reference sequences from the reference FASTA directory.
--Iterate over each consensus FASTA file:
--Align each gene reference to the consensus sequence using local pairwise alignment.
--Identify the best matching region in the consensus.
--Extract the aligned segment.
--Save the extracted sequences as individual FASTA files, named with the consensus sample and gene name.
+---
 
-Challenges Addressed
--Coordinate shifts due to insertions/deletions:
--Sequence alignment accounts for variable lengths in consensus sequences.
+# Features
 
-Per-gene mapping:
--Each gene is aligned individually to locate its exact position in the consensus sequence.
+✔ Supports full IUPAC nucleotide ambiguity codes (R, Y, S, W, K, M, B, D, H, V, and N)  
+✔ Treats deletions (`-`) as valid bases during extraction  
+✔ Adjusts extracted region length by subtracting insertions (lowercase nucleotides)  
+✔ Handles multiple consensus FASTA files in batch mode  
+✔ Provides warnings when extracted sequences differ from expected region lengths  
+✔ User-friendly command-line interface with argument parsing  
+✔ Outputs gene-wise FASTA files named with sequence and region identifiers
 
-Output:
--One FASTA file per gene per consensus sample.
+---
 
-Example usage:
-python split_fasta.py --reference_dir path/to/reference/ --consensus_dir path/to/consensus/ --output_dir path/to/output/ --verbose
+#  Input Files
+A folder containing one or more consensus sequence files in FASTA format (.fa or .fasta).
+
+Requirements (output of bcftools consensus with options -I --mark-del - --mark-ins lc):
+Each file should have one sequence with a header line starting with >.
+The sequence can include:
+Uppercase letters: A, T, C, G — representing nucleotides.
+Lowercase letters: insertions relative to the reference sequence.
+Hyphen (-): deletions relative to the reference sequence.
+IUPAC ambiguity codes: R, Y, S, W, K, M, B, D, H, V, N (uppercase or lowercase).
+
+# `regions.txt`
+A tab-separated file defining genomic regions:
+<chromosome> <start> <end> <region_name>
+
+# output expected
+The script will generate separate FASTA files for each defined region in the regions.txt file and for each consensus sequence in the input directory.
+
+
+usage: split_fasta_try4.py [-h] --regions_file REGIONS_FILE
+                           --consensus_dir CONSENSUS_DIR
+                           --output_dir OUTPUT_DIR
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+**How It Works
+**
+Reads the regions file and parses genomic intervals.
+
+Iterates over consensus sequences in the specified directory.
+
+Extracts regions by counting all valid nucleotide characters, including deletions (-).
+
+Subtracts insertions (lowercase letters) from the total length to ensure accurate extraction.
+
+Saves each extracted region into its own FASTA file.
