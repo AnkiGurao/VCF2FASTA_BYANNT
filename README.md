@@ -35,7 +35,7 @@ A tab-separated file defining genomic regions:
 The script will generate separate FASTA files for each defined region in the regions.txt file and for each consensus sequence in the input directory.
 
 
-usage: split_fasta_try4.py [-h] --regions_file REGIONS_FILE
+usage: split_consensus.py [-h] --regions_file REGIONS_FILE
                            --consensus_dir CONSENSUS_DIR
                            --output_dir OUTPUT_DIR
 
